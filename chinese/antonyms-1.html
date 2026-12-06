@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>反義詞(一) 溫習小遊戲</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Inter:wght@500;700;800&display=swap');
+
+    body {
+      font-family: 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', 'Inter', sans-serif;
+      background: linear-gradient(160deg, #fef9c3 0%, #e0f2fe 52%, #fce7f3 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bouncy-btn {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.18s ease;
+    }
+    .bouncy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .card-3d {
+      perspective: 900px;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.36s ease-in-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200">
+  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
+    <!-- Top Header -->
+    <header class="bg-white/90 backdrop-blur rounded-3xl shadow-md border-2 border-amber-200 px-4 sm:px-6 py-4 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-sm shrink-0" aria-hidden="true">
+            🌟
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">
+              反義詞(一) 溫習遊樂園
+            </h1>
+            <p class="text-xs sm:text-sm font-medium text-slate-500">
+              反義詞是指意思相反的詞語（共 28 組）
+            </p>
+          </div>
+        </div>
+
+        <!-- Stats & Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="./index.html" class="bouncy-btn flex items-center gap-1 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-full px-3 py-1.5 text-sm font-bold text-slate-700">
+            <span>🏠</span><span>返回中文科</span>
+          </a>
+          <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-full px-3 py-1.5 text-sm font-bold text-amber-800">
+            <span>⭐</span>
+            <span id="totalStars">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1.5 text-sm font-bold text-emerald-800">
+            <span>🏅</span>
+            <span id="masteredCount">0/28</span>
+          </div>
+          <button id="toggleSoundBtn" type="button" class="bouncy-btn flex items-center gap-1 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-full px-3 py-1.5 text-sm font-bold text-sky-800" aria-label="開關音效">
+            <span id="soundIcon">🔊</span>
+            <span class="hidden sm:inline" id="soundLabel">音效開</span>
+          </button>
+          <button id="toggleSpeechBtn" type="button" class="bouncy-btn flex items-center gap-1 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-full px-3 py-1.5 text-sm font-bold text-violet-800" aria-label="開關語音朗讀">
+            <span id="speechIcon">🗣️</span>
+            <span class="hidden sm:inline" id="speechLabel">讀詞開</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Navigation Tabs -->
+      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4" aria-label="遊戲模式">
+        <button type="button" data-tab="quiz" class="tab-btn bouncy-btn rounded-2xl px-3 py-2.5 text-sm sm:text-base font-extrabold flex items-center justify-center gap-1.5 border-2">
+          <span>🎯</span><span>快速問答</span>
+        </button>
+        <button type="button" data-tab="memory" class="tab-btn bouncy-btn rounded-2xl px-3 py-2.5 text-sm sm:text-base font-extrabold flex items-center justify-center gap-1.5 border-2">
+          <span>🃏</span><span>記憶翻牌</span>
+        </button>
+        <button type="button" data-tab="bubble" class="tab-btn bouncy-btn rounded-2xl px-3 py-2.5 text-sm sm:text-base font-extrabold flex items-center justify-center gap-1.5 border-2">
+          <span>🫧</span><span>捉泡泡</span>
+        </button>
+        <button type="button" data-tab="study" class="tab-btn bouncy-btn rounded-2xl px-3 py-2.5 text-sm sm:text-base font-extrabold flex items-center justify-center gap-1.5 border-2">
+          <span>📖</span><span>溫習字卡</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Game Container -->
+    <main>
+      <!-- ==================== TAB 1: QUIZ ==================== -->
+      <section id="panel-quiz" class="tab-panel">
+        <div class="bg-white/95 rounded-3xl shadow-md border-2 border-sky-200 p-4 sm:p-6">
+          <!-- Quiz Controls Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-quiz-mode="10" class="quiz-mode-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border">
+                10 題練習
+              </button>
+              <button type="button" data-quiz-mode="all" class="quiz-mode-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border">
+                全部 28 題
+              </button>
+              <button type="button" data-quiz-mode="mistakes" id="mistakesModeBtn" class="quiz-mode-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border">
+                錯題重溫 (<span id="mistakeBadge">0</span>)
+              </button>
+            </div>
+            <button type="button" id="toggleHintBtn" class="bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">
+              💡 提示圖示：開
+            </button>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mt-4 mb-5">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 mb-1.5">
+              <span id="quizProgressText">第 1 / 10 題</span>
+              <span class="flex items-center gap-3">
+                <span class="text-orange-600">🔥 連對：<span id="quizStreak">0</span></span>
+                <span class="text-emerald-600">✅ 答對：<span id="quizCorrect">0</span></span>
+              </span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="quizProgressBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 10%;"></div>
+            </div>
+          </div>
+
+          <!-- Active Question Area -->
+          <div id="quizQuestionBox" class="text-center">
+            <p class="text-sm sm:text-base font-bold text-slate-500 mb-2">請選出這個詞語的「反義詞」：</p>
+            <div class="inline-flex flex-col items-center justify-center bg-gradient-to-b from-sky-50 to-indigo-50 border-2 border-sky-200 rounded-3xl px-8 sm:px-14 py-5 sm:py-6 shadow-inner mb-6">
+              <div id="quizPromptEmoji" class="text-4xl sm:text-5xl mb-2">⬆️</div>
+              <div class="flex items-center gap-2">
+                <span id="quizPromptWord" class="text-4xl sm:text-6xl font-black text-slate-800 tracking-wider">上</span>
+                <button type="button" id="quizSpeakBtn" class="bouncy-btn w-10 h-10 rounded-full bg-white hover:bg-sky-100 border border-sky-200 flex items-center justify-center text-lg shadow-sm" aria-label="朗讀題目詞語">
+                  🔊
+                </button>
+              </div>
+              <span id="quizPairNum" class="mt-2 text-xs font-bold text-sky-600 bg-white/80 px-2.5 py-0.5 rounded-full">第 1 組</span>
+            </div>
+
+            <!-- Options Grid -->
+            <div id="quizOptions" class="grid grid-cols-2 gap-3 sm:gap-4 max-w-xl mx-auto"></div>
+
+            <!-- Feedback Banner -->
+            <div id="quizFeedback" class="min-h-[56px] mt-5 flex items-center justify-center"></div>
+          </div>
+
+          <!-- Quiz Summary Screen -->
+          <div id="quizSummaryBox" class="hidden text-center py-6 animate-pop">
+            <div class="text-6xl mb-3" id="summaryEmoji">🏆</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-2" id="summaryTitle">太棒了！完成挑戰！</h2>
+            <p class="text-base sm:text-lg font-bold text-slate-600 mb-5" id="summaryStats"></p>
+            <div id="summaryMistakesList" class="hidden max-w-md mx-auto bg-rose-50 border border-rose-200 rounded-2xl p-4 mb-5 text-left">
+              <p class="text-sm font-extrabold text-rose-700 mb-2">📌 剛才答錯的詞語（多看兩眼吧）：</p>
+              <div id="summaryMistakesItems" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button type="button" id="quizRestartBtn" class="bouncy-btn px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-black text-base shadow-md hover:brightness-105">
+                🔄 再玩一次
+              </button>
+              <button type="button" id="quizRetryMistakesBtn" class="hidden bouncy-btn px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-black text-base shadow-md hover:brightness-105">
+                💪 重溫錯題
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MEMORY MATCH ==================== -->
+      <section id="panel-memory" class="tab-panel hidden">
+        <div class="bg-white/95 rounded-3xl shadow-md border-2 border-emerald-200 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-slate-800">🃏 反義詞記憶翻牌</h2>
+              <p class="text-xs sm:text-sm font-medium text-slate-500">翻開兩張卡，把意思相反的詞語配成一對！</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-mem-pairs="6" class="mem-diff-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border">
+                簡單 (6對)
+              </button>
+              <button type="button" data-mem-pairs="8" class="mem-diff-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border">
+                進階 (8對)
+              </button>
+              <button type="button" id="memRestartBtn" class="bouncy-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm">
+                🔀 重新洗牌
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-sm font-bold text-slate-600 my-3">
+            <span>已配對：<span id="memMatched" class="text-emerald-600">0</span> / <span id="memTotalPairs">6</span></span>
+            <span>翻牌次數：<span id="memMoves" class="text-sky-600">0</span></span>
+          </div>
+
+          <div id="memoryGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3.5"></div>
+
+          <div id="memoryWinBanner" class="hidden mt-5 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-center animate-pop">
+            <p class="text-xl font-black text-emerald-800 mb-1">🎉 好厲害！全部配對成功！</p>
+            <p class="text-sm font-bold text-emerald-700 mb-3" id="memoryWinText"></p>
+            <button type="button" id="memPlayAgainBtn" class="bouncy-btn px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm shadow">
+              🌟 換一組新詞再玩
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: BUBBLE POP CANVAS GAME ==================== -->
+      <section id="panel-bubble" class="tab-panel hidden">
+        <div class="bg-white/95 rounded-3xl shadow-md border-2 border-violet-200 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-slate-800">🫧 泡泡大作戰</h2>
+              <p class="text-xs sm:text-sm font-medium text-slate-500">點擊飄上來的泡泡，捉住正確的反義詞！</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="bubblePauseBtn" class="bouncy-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300">
+                ⏸️ 暫停
+              </button>
+              <button type="button" id="bubbleRestartBtn" class="bouncy-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-violet-500 hover:bg-violet-600 text-white shadow-sm">
+                🔄 重新開始
+              </button>
+            </div>
+          </div>
+
+          <!-- HUD Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-violet-50 to-sky-50 border-2 border-violet-200 rounded-2xl px-4 py-3 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-slate-600">請找出反義詞：</span>
+              <span id="bubbleTargetWord" class="text-2xl sm:text-3xl font-black text-violet-700 bg-white px-4 py-1 rounded-xl border border-violet-200 shadow-sm">上</span>
+              <button type="button" id="bubbleSpeakBtn" class="bouncy-btn w-9 h-9 rounded-full bg-white hover:bg-violet-100 border border-violet-200 flex items-center justify-center text-base" aria-label="朗讀泡泡題目">
+                🔊
+              </button>
+            </div>
+            <div class="flex items-center gap-4 text-sm sm:text-base font-extrabold">
+              <span class="text-amber-600">分數：<span id="bubbleScore">0</span></span>
+              <span id="bubbleLives" class="tracking-widest" aria-label="生命值">❤️❤️❤️</span>
+            </div>
+          </div>
+
+          <!-- Canvas Wrapper -->
+          <div id="bubbleCanvasWrap" class="relative w-full h-[380px] sm:h-[430px] rounded-2xl overflow-hidden border-2 border-sky-200 bg-gradient-to-b from-sky-200 via-sky-100 to-cyan-50 shadow-inner select-none">
+            <canvas id="bubbleCanvas" class="block w-full h-full cursor-pointer touch-none"></canvas>
+
+            <!-- Start / Game Over Overlay -->
+            <div id="bubbleOverlay" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+              <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-xl border-2 border-violet-200 animate-pop">
+                <div id="bubbleOverlayEmoji" class="text-5xl mb-2">🫧</div>
+                <h3 id="bubbleOverlayTitle" class="text-2xl font-black text-slate-800 mb-1">準備好捉泡泡了嗎？</h3>
+                <p id="bubbleOverlayDesc" class="text-sm font-medium text-slate-600 mb-5">看清楚上面的詞語，點破寫着「反義詞」的彩色泡泡！</p>
+                <button type="button" id="bubbleStartBtn" class="bouncy-btn w-full py-3 rounded-2xl bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-black text-lg shadow-md hover:brightness-105">
+                  🚀 開始遊戲
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: STUDY FLASHCARDS ==================== -->
+      <section id="panel-study" class="tab-panel hidden">
+        <div class="bg-white/95 rounded-3xl shadow-md border-2 border-amber-200 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-slate-800">📖 反義詞(一) 溫習字卡</h2>
+              <p class="text-xs sm:text-sm font-medium text-slate-500">點擊卡片可隱藏／顯示右邊詞語自我測驗，按 🔊 可朗讀</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="hideAllAnswersBtn" class="bouncy-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300">
+                🙈 全部遮蓋考一考
+              </button>
+              <button type="button" id="resetProgressBtn" class="bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200">
+                🗑️ 重設紀錄
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="flex flex-wrap items-center gap-2 my-4">
+            <button type="button" data-filter="all" class="study-filter-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border">
+              全部 (28)
+            </button>
+            <button type="button" data-filter="single" class="study-filter-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border">
+              單字詞 (1–24)
+            </button>
+            <button type="button" data-filter="double" class="study-filter-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border">
+              雙字詞 (25–28)
+            </button>
+            <button type="button" data-filter="mistakes" class="study-filter-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border">
+              需要多溫習 (<span id="studyMistakeCount">0</span>)
+            </button>
+          </div>
+
+          <!-- Cards Grid -->
+          <div id="studyGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- In-page Confirmation Modal (for Reset Progress) -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-2 border-slate-200 animate-pop">
+        <div class="text-4xl mb-2">🧹</div>
+        <h3 class="text-xl font-black text-slate-800 mb-2">要重設所有溫習紀錄嗎？</h3>
+        <p class="text-sm text-slate-600 mb-5">這會清除已獲得的星星、掌握進度和錯題本。</p>
+        <div class="flex gap-3">
+          <button type="button" id="cancelResetBtn" class="bouncy-btn flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
+            取消
+          </button>
+          <button type="button" id="confirmResetBtn" class="bouncy-btn flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 font-bold text-white">
+            確定重設
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA: 反義詞(一) 28組 ====================
+    const ANTONYMS = [
+      { id: 1,  a: '上',   b: '下',   ea: '⬆️', eb: '⬇️', type: 'single' },
+      { id: 2,  a: '大',   b: '小',   ea: '🐘', eb: '🐭', type: 'single' },
+      { id: 3,  a: '高',   b: '矮',   ea: '🦒', eb: '🐢', type: 'single' },
+      { id: 4,  a: '多',   b: '少',   ea: '🍇', eb: '🍒', type: 'single' },
+      { id: 5,  a: '早',   b: '晚',   ea: '🌅', eb: '🌙', type: 'single' },
+      { id: 6,  a: '長',   b: '短',   ea: '📏', eb: '✏️', type: 'single' },
+      { id: 7,  a: '來',   b: '去',   ea: '👋', eb: '🚶', type: 'single' },
+      { id: 8,  a: '快',   b: '慢',   ea: '🐇', eb: '🐌', type: 'single' },
+      { id: 9,  a: '輕',   b: '重',   ea: '🪶', eb: '🏋️', type: 'single' },
+      { id: 10, a: '冷',   b: '熱',   ea: '🧊', eb: '🔥', type: 'single' },
+      { id: 11, a: '光',   b: '暗',   ea: '💡', eb: '🌑', type: 'single' },
+      { id: 12, a: '開',   b: '關',   ea: '🚪', eb: '🔒', type: 'single' },
+      { id: 13, a: '飽',   b: '餓',   ea: '😋', eb: '🍽️', type: 'single' },
+      { id: 14, a: '新',   b: '舊',   ea: '✨', eb: '🏚️', type: 'single' },
+      { id: 15, a: '胖',   b: '瘦',   ea: '🐻', eb: '🦩', type: 'single' },
+      { id: 16, a: '厚',   b: '薄',   ea: '📚', eb: '📄', type: 'single' },
+      { id: 17, a: '粗',   b: '幼',   ea: '🪵', eb: '🧵', type: 'single' },
+      { id: 18, a: '好',   b: '壞',   ea: '👍', eb: '👎', type: 'single' },
+      { id: 19, a: '對',   b: '錯',   ea: '✅', eb: '❌', type: 'single' },
+      { id: 20, a: '深',   b: '淺',   ea: '🌊', eb: '💧', type: 'single' },
+      { id: 21, a: '硬',   b: '軟',   ea: '🪨', eb: '☁️', type: 'single' },
+      { id: 22, a: '闊',   b: '窄',   ea: '🛣️', eb: '🧱', type: 'single' },
+      { id: 23, a: '強',   b: '弱',   ea: '💪', eb: '🥀', type: 'single' },
+      { id: 24, a: '遠',   b: '近',   ea: '🔭', eb: '🔍', type: 'single' },
+      { id: 25, a: '白天', b: '黑夜', ea: '☀️', eb: '🌃', type: 'double' },
+      { id: 26, a: '瘦弱', b: '強壯', ea: '🍃', eb: '🦁', type: 'double' },
+      { id: 27, a: '炎熱', b: '寒冷', ea: '🥵', eb: '🥶', type: 'double' },
+      { id: 28, a: '認真', b: '馬虎', ea: '🧐', eb: '🤪', type: 'double' }
+    ];
+
+    const STORAGE_KEY = 'hk_p1_antonyms_1_v1';
+
+    // ==================== STATE ====================
+    let state = {
+      activeTab: 'quiz',
+      soundOn: true,
+      speechOn: true,
+      showHints: true,
+      stars: 0,
+      mastered: {}, // { [id]: true }
+      mistakes: {}, // { [id]: true }
+      // Quiz
+      quizMode: '10', // '10' | 'all' | 'mistakes'
+      quizQueue: [],
+      quizIndex: 0,
+      quizCorrect: 0,
+      quizStreak: 0,
+      quizLocked: false,
+      quizRoundMistakes: [],
+      // Memory
+      memPairs: 6,
+      memCards: [],
+      memFlipped: [],
+      memMatchedCount: 0,
+      memMoves: 0,
+      memLocked: false,
+      // Study
+      studyFilter: 'all',
+      studyHideAll: false,
+      studyRevealed: {} // { [id]: bool }
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.stars = Number(parsed.stars) || 0;
+          state.mastered = parsed.mastered && typeof parsed.mastered === 'object' ? parsed.mastered : {};
+          state.mistakes = parsed.mistakes && typeof parsed.mistakes === 'object' ? parsed.mistakes : {};
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          stars: state.stars,
+          mastered: state.mastered,
+          mistakes: state.mistakes
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+      updateHeaderStats();
+    }
+
+    // ==================== AUDIO & SPEECH ====================
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', startOffset = 0, vol = 0.14) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playCorrectSfx() {
+      playTone(523.25, 0.12, 'triangle', 0, 0.16);
+      playTone(659.25, 0.12, 'triangle', 0.09, 0.16);
+      playTone(783.99, 0.22, 'triangle', 0.18, 0.18);
+    }
+
+    function playWrongSfx() {
+      playTone(260, 0.15, 'sawtooth', 0, 0.09);
+      playTone(210, 0.22, 'sawtooth', 0.12, 0.09);
+    }
+
+    function playFlipSfx() {
+      playTone(440, 0.07, 'sine', 0, 0.1);
+    }
+
+    function playPopSfx() {
+      playTone(620, 0.08, 'sine', 0, 0.14);
+      playTone(880, 0.12, 'triangle', 0.05, 0.14);
+    }
+
+    function playWinSfx() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => playTone(n, 0.2, 'triangle', i * 0.11, 0.16));
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 75, spread: 68, origin: { y: 0.65 } });
+      }
+    }
+
+    function speakWord(text, force = false) {
+      if (!force && !state.speechOn) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const hkVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('zh-hk'));
+        const twVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('zh-tw'));
+        const zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+        if (hkVoice) {
+          utter.voice = hkVoice;
+          utter.lang = 'zh-HK';
+        } else if (twVoice) {
+          utter.voice = twVoice;
+          utter.lang = 'zh-TW';
+        } else if (zhVoice) {
+          utter.voice = zhVoice;
+          utter.lang = zhVoice.lang;
+        } else {
+          utter.lang = 'zh-HK';
+        }
+        utter.rate = 0.9;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Ignore speech synthesis errors
+      }
+    }
+
+    // ==================== HELPERS ====================
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('totalStars').textContent = String(state.stars);
+      const mCount = Object.keys(state.mastered).length;
+      document.getElementById('masteredCount').textContent = `${mCount}/28`;
+      const errCount = Object.keys(state.mistakes).length;
+      document.getElementById('mistakeBadge').textContent = String(errCount);
+      document.getElementById('studyMistakeCount').textContent = String(errCount);
+    }
+
+    function recordSuccess(pairId) {
+      state.stars += 1;
+      state.mastered[pairId] = true;
+      delete state.mistakes[pairId];
+      saveProgress();
+    }
+
+    function recordMistake(pairId) {
+      state.mistakes[pairId] = true;
+      saveProgress();
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+
+      const tabColors = {
+        quiz:   'bg-sky-500 text-white border-sky-600 shadow-sm',
+        memory: 'bg-emerald-500 text-white border-emerald-600 shadow-sm',
+        bubble: 'bg-violet-500 text-white border-violet-600 shadow-sm',
+        study:  'bg-amber-500 text-white border-amber-600 shadow-sm'
+      };
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const t = btn.getAttribute('data-tab');
+        btn.className = 'tab-btn bouncy-btn rounded-2xl px-3 py-2.5 text-sm sm:text-base font-extrabold flex items-center justify-center gap-1.5 border-2 ' +
+          (t === tabName ? tabColors[t] : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50');
+      });
+
+      if (tabName === 'bubble') {
+        resizeBubbleCanvas();
+      } else {
+        pauseBubbleGameIfRunning();
+      }
+      if (tabName === 'study') {
+        renderStudyGrid();
+      }
+    }
+
+    // ==================== TAB 1: QUIZ ====================
+    function startQuiz(mode) {
+      if (mode) state.quizMode = mode;
+      let pool = [];
+      if (state.quizMode === 'mistakes') {
+        const errIds = Object.keys(state.mistakes).map(Number);
+        pool = ANTONYMS.filter(item => errIds.includes(item.id));
+        if (pool.length === 0) {
+          pool = shuffle(ANTONYMS).slice(0, 10);
+          state.quizMode = '10';
+        }
+      } else if (state.quizMode === 'all') {
+        pool = shuffle(ANTONYMS);
+      } else {
+        pool = shuffle(ANTONYMS).slice(0, 10);
+      }
+
+      state.quizQueue = pool.map(pair => {
+        const askA = Math.random() < 0.5;
+        return {
+          pair,
+          promptWord: askA ? pair.a : pair.b,
+          promptEmoji: askA ? pair.ea : pair.eb,
+          answerWord: askA ? pair.b : pair.a,
+          answerEmoji: askA ? pair.eb : pair.ea
+        };
+      });
+      state.quizIndex = 0;
+      state.quizCorrect = 0;
+      state.quizStreak = 0;
+      state.quizLocked = false;
+      state.quizRoundMistakes = [];
+
+      updateQuizModeButtons();
+      document.getElementById('quizSummaryBox').classList.add('hidden');
+      document.getElementById('quizQuestionBox').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function updateQuizModeButtons() {
+      document.querySelectorAll('.quiz-mode-btn').forEach(btn => {
+        const m = btn.getAttribute('data-quiz-mode');
+        const active = m === state.quizMode;
+        btn.className = 'quiz-mode-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border ' +
+          (active ? 'bg-sky-500 text-white border-sky-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
+      });
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quizQueue[state.quizIndex];
+      const total = state.quizQueue.length;
+      document.getElementById('quizProgressText').textContent = `第 ${state.quizIndex + 1} / ${total} 題`;
+      document.getElementById('quizStreak').textContent = String(state.quizStreak);
+      document.getElementById('quizCorrect').textContent = String(state.quizCorrect);
+      document.getElementById('quizProgressBar').style.width = `${Math.round(((state.quizIndex + 1) / total) * 100)}%`;
+
+      const emojiEl = document.getElementById('quizPromptEmoji');
+      emojiEl.textContent = q.promptEmoji;
+      emojiEl.classList.toggle('hidden', !state.showHints);
+
+      document.getElementById('quizPromptWord').textContent = q.promptWord;
+      document.getElementById('quizPairNum').textContent = `第 ${q.pair.id} 組`;
+      document.getElementById('quizFeedback').innerHTML = '';
+
+      // Pick 3 distractors of matching character length when possible
+      const sameType = ANTONYMS.filter(x => x.id !== q.pair.id && x.type === q.pair.type);
+      const others = sameType.length >= 3 ? sameType : ANTONYMS.filter(x => x.id !== q.pair.id);
+      const pickedDistractors = shuffle(others).slice(0, 3).map(item => {
+        const pickA = Math.random() < 0.5;
+        return {
+          word: pickA ? item.a : item.b,
+          emoji: pickA ? item.ea : item.eb,
+          correct: false
+        };
+      });
+
+      const options = shuffle([
+        { word: q.answerWord, emoji: q.answerEmoji, correct: true },
+        ...pickedDistractors
+      ]);
+
+      const container = document.getElementById('quizOptions');
+      container.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bouncy-btn bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 rounded-2xl py-4 sm:py-5 px-3 shadow-sm flex flex-col items-center justify-center gap-1';
+        btn.innerHTML = `
+          ${state.showHints ? `<span class="text-2xl sm:text-3xl">${opt.emoji}</span>` : ''}
+          <span class="text-2xl sm:text-3xl font-black text-slate-800">${opt.word}</span>
+        `;
+        btn.addEventListener('click', () => handleQuizAnswer(btn, opt, q));
+        container.appendChild(btn);
+      });
+
+      state.quizLocked = false;
+    }
+
+    function handleQuizAnswer(btn, opt, q) {
+      if (state.quizLocked) return;
+      state.quizLocked = true;
+      const allBtns = Array.from(document.querySelectorAll('#quizOptions button'));
+      const feedback = document.getElementById('quizFeedback');
+
+      if (opt.correct) {
+        playCorrectSfx();
+        speakWord(`${q.promptWord}，${q.answerWord}`);
+        state.quizCorrect += 1;
+        state.quizStreak += 1;
+        recordSuccess(q.pair.id);
+        btn.className = 'bouncy-btn bg-emerald-100 border-2 border-emerald-500 rounded-2xl py-4 sm:py-5 px-3 shadow-md flex flex-col items-center justify-center gap-1 animate-pop';
+        feedback.innerHTML = `<div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2 rounded-2xl font-extrabold text-sm sm:text-base animate-pop">🌟 答對了！「${q.promptWord}」的反義詞是「${q.answerWord}」！ +1 ⭐</div>`;
+      } else {
+        playWrongSfx();
+        state.quizStreak = 0;
+        recordMistake(q.pair.id);
+        if (!state.quizRoundMistakes.some(m => m.id === q.pair.id)) {
+          state.quizRoundMistakes.push(q.pair);
+        }
+        btn.className = 'bouncy-btn bg-rose-100 border-2 border-rose-500 rounded-2xl py-4 sm:py-5 px-3 shadow-sm flex flex-col items-center justify-center gap-1 animate-shake';
+        allBtns.forEach(b => {
+          if (b.textContent.includes(q.answerWord)) {
+            b.className = 'bouncy-btn bg-emerald-50 border-2 border-emerald-500 rounded-2xl py-4 sm:py-5 px-3 shadow-sm flex flex-col items-center justify-center gap-1';
+          }
+        });
+        feedback.innerHTML = `<div class="inline-flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-800 px-4 py-2 rounded-2xl font-extrabold text-sm sm:text-base animate-pop">💡 差一點！「${q.promptWord}」的反義詞是「${q.answerWord}」喔！</div>`;
+      }
+
+      document.getElementById('quizStreak').textContent = String(state.quizStreak);
+      document.getElementById('quizCorrect').textContent = String(state.quizCorrect);
+
+      setTimeout(() => {
+        if (state.quizIndex + 1 < state.quizQueue.length) {
+          state.quizIndex += 1;
+          renderQuizQuestion();
+        } else {
+          showQuizSummary();
+        }
+      }, opt.correct ? 1050 : 1650);
+    }
+
+    function showQuizSummary() {
+      document.getElementById('quizQuestionBox').classList.add('hidden');
+      document.getElementById('quizSummaryBox').classList.remove('hidden');
+
+      const total = state.quizQueue.length;
+      const pct = Math.round((state.quizCorrect / total) * 100);
+      const emoji = pct === 100 ? '🏆' : pct >= 80 ? '🌟' : '💪';
+      const title = pct === 100 ? '滿分通關！超級厲害！' : pct >= 80 ? '表現很棒！繼續加油！' : '完成練習！再多溫習幾次會更熟喔！';
+
+      document.getElementById('summaryEmoji').textContent = emoji;
+      document.getElementById('summaryTitle').textContent = title;
+      document.getElementById('summaryStats').textContent = `你答對了 ${state.quizCorrect} / ${total} 題（正確率 ${pct}%）`;
+
+      const listBox = document.getElementById('summaryMistakesList');
+      const itemsEl = document.getElementById('summaryMistakesItems');
+      const retryBtn = document.getElementById('quizRetryMistakesBtn');
+
+      if (state.quizRoundMistakes.length > 0) {
+        listBox.classList.remove('hidden');
+        retryBtn.classList.remove('hidden');
+        itemsEl.innerHTML = state.quizRoundMistakes.map(p =>
+          `<span class="bg-white border border-rose-200 text-rose-800 font-bold text-sm px-3 py-1 rounded-full">${p.a} ↔ ${p.b}</span>`
+        ).join('');
+      } else {
+        listBox.classList.add('hidden');
+        retryBtn.classList.add('hidden');
+      }
+
+      if (pct >= 80) playWinSfx();
+    }
+
+    // ==================== TAB 2: MEMORY MATCH ====================
+    function startMemoryGame(pairCount) {
+      if (pairCount) state.memPairs = pairCount;
+      const chosen = shuffle(ANTONYMS).slice(0, state.memPairs);
+      const deck = [];
+      chosen.forEach(p => {
+        deck.push({ uid: `${p.id}-a`, pairId: p.id, word: p.a, emoji: p.ea, matched: false, flipped: false });
+        deck.push({ uid: `${p.id}-b`, pairId: p.id, word: p.b, emoji: p.eb, matched: false, flipped: false });
+      });
+      state.memCards = shuffle(deck);
+      state.memFlipped = [];
+      state.memMatchedCount = 0;
+      state.memMoves = 0;
+      state.memLocked = false;
+
+      document.querySelectorAll('.mem-diff-btn').forEach(btn => {
+        const n = Number(btn.getAttribute('data-mem-pairs'));
+        btn.className = 'mem-diff-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border ' +
+          (n === state.memPairs ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
+      });
+
+      document.getElementById('memTotalPairs').textContent = String(state.memPairs);
+      document.getElementById('memMatched').textContent = '0';
+      document.getElementById('memMoves').textContent = '0';
+      document.getElementById('memoryWinBanner').classList.add('hidden');
+      renderMemoryGrid();
+    }
+
+    function renderMemoryGrid() {
+      const grid = document.getElementById('memoryGrid');
+      grid.innerHTML = '';
+      state.memCards.forEach((card, idx) => {
+        const wrapper = document.createElement('button');
+        wrapper.type = 'button';
+        wrapper.className = 'card-3d h-24 sm:h-28 w-full focus:outline-none';
+        wrapper.setAttribute('aria-label', card.flipped || card.matched ? card.word : '未翻開的卡片');
+        wrapper.innerHTML = `
+          <div class="card-inner ${card.flipped || card.matched ? 'flipped' : ''}">
+            <div class="card-face rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 border-2 border-emerald-300 shadow-md flex items-center justify-center text-3xl text-white font-black">
+              ❓
+            </div>
+            <div class="card-face card-back rounded-2xl ${card.matched ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-sky-300'} border-2 shadow-md flex flex-col items-center justify-center p-1">
+              <span class="text-xl sm:text-2xl leading-none mb-1">${card.emoji}</span>
+              <span class="text-xl sm:text-2xl font-black ${card.matched ? 'text-emerald-700' : 'text-slate-800'}">${card.word}</span>
+            </div>
+          </div>
+        `;
+        wrapper.addEventListener('click', () => onMemoryCardClick(idx));
+        grid.appendChild(wrapper);
+      });
+    }
+
+    function onMemoryCardClick(idx) {
+      if (state.memLocked) return;
+      const card = state.memCards[idx];
+      if (card.flipped || card.matched) return;
+
+      playFlipSfx();
+      speakWord(card.word);
+      card.flipped = true;
+      state.memFlipped.push(idx);
+      renderMemoryGrid();
+
+      if (state.memFlipped.length === 2) {
+        state.memMoves += 1;
+        document.getElementById('memMoves').textContent = String(state.memMoves);
+        state.memLocked = true;
+
+        const [i1, i2] = state.memFlipped;
+        const c1 = state.memCards[i1];
+        const c2 = state.memCards[i2];
+
+        if (c1.pairId === c2.pairId) {
+          setTimeout(() => {
+            c1.matched = true;
+            c2.matched = true;
+            state.memFlipped = [];
+            state.memMatchedCount += 1;
+            state.memLocked = false;
+            playCorrectSfx();
+            recordSuccess(c1.pairId);
+            document.getElementById('memMatched').textContent = String(state.memMatchedCount);
+            renderMemoryGrid();
+
+            if (state.memMatchedCount === state.memPairs) {
+              playWinSfx();
+              document.getElementById('memoryWinText').textContent = `你用了 ${state.memMoves} 次翻牌就完成 ${state.memPairs} 組配對！獲得 ${state.memPairs} 顆星星 ⭐`;
+              document.getElementById('memoryWinBanner').classList.remove('hidden');
+            }
+          }, 380);
+        } else {
+          setTimeout(() => {
+            c1.flipped = false;
+            c2.flipped = false;
+            state.memFlipped = [];
+            state.memLocked = false;
+            renderMemoryGrid();
+          }, 820);
+        }
+      }
+    }
+
+    // ==================== TAB 3: BUBBLE POP CANVAS GAME ====================
+    const bubbleState = {
+      running: false,
+      paused: false,
+      gameOver: false,
+      score: 0,
+      lives: 3,
+      target: null, // { pair, promptWord, answerWord }
+      bubbles: [],
+      particles: [],
+      rafId: null,
+      lastTime: 0,
+      spawnTimer: 0,
+      width: 600,
+      height: 400
+    };
+
+    const BUBBLE_COLORS = [
+      { fill: 'rgba(251, 191, 36, 0.88)', stroke: '#f59e0b' },
+      { fill: 'rgba(56, 189, 248, 0.88)', stroke: '#0284c7' },
+      { fill: 'rgba(244, 114, 182, 0.88)', stroke: '#db2777' },
+      { fill: 'rgba(167, 139, 250, 0.88)', stroke: '#7c3aed' },
+      { fill: 'rgba(52, 211, 153, 0.88)', stroke: '#059669' }
+    ];
+
+    function resizeBubbleCanvas() {
+      const wrap = document.getElementById('bubbleCanvasWrap');
+      const canvas = document.getElementById('bubbleCanvas');
+      if (!wrap || !canvas) return;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bubbleState.width = rect.width;
+      bubbleState.height = rect.height;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawBubbleFrame();
+    }
+
+    function pickBubbleTarget() {
+      const pair = ANTONYMS[Math.floor(Math.random() * ANTONYMS.length)];
+      const askA = Math.random() < 0.5;
+      bubbleState.target = {
+        pair,
+        promptWord: askA ? pair.a : pair.b,
+        answerWord: askA ? pair.b : pair.a
+      };
+      document.getElementById('bubbleTargetWord').textContent = bubbleState.target.promptWord;
+    }
+
+    function spawnBubbleWave() {
+      if (!bubbleState.target) return;
+      const t = bubbleState.target;
+      const sameType = ANTONYMS.filter(x => x.id !== t.pair.id && x.type === t.pair.type);
+      const pool = sameType.length >= 3 ? sameType : ANTONYMS.filter(x => x.id !== t.pair.id);
+      const distractors = shuffle(pool).slice(0, 3).map(item => (Math.random() < 0.5 ? item.a : item.b));
+      const words = shuffle([
+        { word: t.answerWord, isCorrect: true },
+        ...distractors.map(w => ({ word: w, isCorrect: false }))
+      ]);
+
+      const count = words.length;
+      const slotW = bubbleState.width / count;
+      words.forEach((item, i) => {
+        const radius = item.word.length > 1 ? 42 : 36;
+        const x = Math.max(radius + 10, Math.min(bubbleState.width - radius - 10, slotW * i + slotW / 2 + (Math.random() * 24 - 12)));
+        const y = bubbleState.height + radius + Math.random() * 60 + i * 28;
+        const speed = 42 + Math.random() * 22 + Math.min(bubbleState.score * 0.4, 30);
+        const color = BUBBLE_COLORS[Math.floor(Math.random() * BUBBLE_COLORS.length)];
+        bubbleState.bubbles.push({
+          x,
+          y,
+          r: radius,
+          vy: speed,
+          wobblePhase: Math.random() * Math.PI * 2,
+          word: item.word,
+          isCorrect: item.isCorrect,
+          color
+        });
+      });
+    }
+
+    function spawnParticles(x, y, colorHex) {
+      for (let i = 0; i < 14; i++) {
+        const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
+        const spd = 60 + Math.random() * 110;
+        bubbleState.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          life: 0.55,
+          maxLife: 0.55,
+          color: colorHex,
+          size: 4 + Math.random() * 4
+        });
+      }
+    }
+
+    function startBubbleGame() {
+      if (bubbleState.rafId) {
+        cancelAnimationFrame(bubbleState.rafId);
+        bubbleState.rafId = null;
+      }
+      bubbleState.running = true;
+      bubbleState.paused = false;
+      bubbleState.gameOver = false;
+      bubbleState.score = 0;
+      bubbleState.lives = 3;
+      bubbleState.bubbles = [];
+      bubbleState.particles = [];
+      bubbleState.spawnTimer = 0;
+      bubbleState.lastTime = performance.now();
+
+      document.getElementById('bubbleScore').textContent = '0';
+      document.getElementById('bubbleLives').textContent = '❤️❤️❤️';
+      document.getElementById('bubblePauseBtn').textContent = '⏸️ 暫停';
+      document.getElementById('bubbleOverlay').classList.add('hidden');
+
+      resizeBubbleCanvas();
+      pickBubbleTarget();
+      spawnBubbleWave();
+      bubbleState.rafId = requestAnimationFrame(bubbleLoop);
+    }
+
+    function pauseBubbleGameIfRunning() {
+      if (bubbleState.running && !bubbleState.paused) {
+        bubbleState.paused = true;
+        document.getElementById('bubblePauseBtn').textContent = '▶️ 繼續';
+      }
+    }
+
+    function toggleBubblePause() {
+      if (!bubbleState.running || bubbleState.gameOver) return;
+      bubbleState.paused = !bubbleState.paused;
+      document.getElementById('bubblePauseBtn').textContent = bubbleState.paused ? '▶️ 繼續' : '⏸️ 暫停';
+      if (!bubbleState.paused) {
+        bubbleState.lastTime = performance.now();
+      }
+    }
+
+    function endBubbleGame() {
+      bubbleState.running = false;
+      bubbleState.gameOver = true;
+      if (bubbleState.rafId) {
+        cancelAnimationFrame(bubbleState.rafId);
+        bubbleState.rafId = null;
+      }
+      document.getElementById('bubbleOverlayEmoji').textContent = bubbleState.score >= 5 ? '🏆' : '🫧';
+      document.getElementById('bubbleOverlayTitle').textContent = `遊戲結束！得分：${bubbleState.score}`;
+      document.getElementById('bubbleOverlayDesc').textContent = bubbleState.score >= 5
+        ? '眼明手快！你捉住了好多反義詞泡泡！'
+        : '再試一次，一定可以拿到更高分！';
+      document.getElementById('bubbleStartBtn').textContent = '🔄 再玩一次';
+      document.getElementById('bubbleOverlay').classList.remove('hidden');
+      if (bubbleState.score >= 5) playWinSfx();
+    }
+
+    function bubbleLoop(now) {
+      if (!bubbleState.running) return;
+      const dt = Math.min((now - bubbleState.lastTime) / 1000, 0.05);
+      bubbleState.lastTime = now;
+
+      if (!bubbleState.paused) {
+        updateBubblePhysics(dt);
+      }
+      drawBubbleFrame();
+      bubbleState.rafId = requestAnimationFrame(bubbleLoop);
+    }
+
+    function updateBubblePhysics(dt) {
+      for (let i = bubbleState.bubbles.length - 1; i >= 0; i--) {
+        const b = bubbleState.bubbles[i];
+        b.y -= b.vy * dt;
+        b.wobblePhase += dt * 2.4;
+        b.x += Math.sin(b.wobblePhase) * 18 * dt;
+
+        if (b.y + b.r < 0) {
+          const missedCorrect = b.isCorrect;
+          bubbleState.bubbles.splice(i, 1);
+          if (missedCorrect) {
+            // Respawn wave cleanly so the child always has a target bubble
+            bubbleState.bubbles = [];
+            spawnBubbleWave();
+            break;
+          }
+        }
+      }
+
+      if (bubbleState.bubbles.length === 0) {
+        spawnBubbleWave();
+      }
+
+      for (let i = bubbleState.particles.length - 1; i >= 0; i--) {
+        const p = bubbleState.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) bubbleState.particles.splice(i, 1);
+      }
+    }
+
+    function drawBubbleFrame() {
+      const canvas = document.getElementById('bubbleCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = bubbleState.width;
+      const h = bubbleState.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Soft decorative clouds
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath();
+      ctx.arc(w * 0.18, 65, 28, 0, Math.PI * 2);
+      ctx.arc(w * 0.22, 58, 34, 0, Math.PI * 2);
+      ctx.arc(w * 0.27, 68, 24, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(w * 0.78, 90, 26, 0, Math.PI * 2);
+      ctx.arc(w * 0.83, 82, 32, 0, Math.PI * 2);
+      ctx.arc(w * 0.88, 92, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bubbles
+      bubbleState.bubbles.forEach(b => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = b.color.fill;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = b.color.stroke;
+        ctx.stroke();
+
+        // Glossy highlight
+        ctx.beginPath();
+        ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.22, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fill();
+
+        // Word text
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 ${b.word.length > 1 ? 22 : 28}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.word, b.x, b.y + 1);
+        ctx.restore();
+      });
+
+      // Particles
+      bubbleState.particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      if (bubbleState.paused && bubbleState.running) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 32px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('已暫停', w / 2, h / 2);
+      }
+    }
+
+    function handleBubblePointer(ev) {
+      if (!bubbleState.running || bubbleState.paused || bubbleState.gameOver) return;
+      const canvas = document.getElementById('bubbleCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+
+      for (let i = bubbleState.bubbles.length - 1; i >= 0; i--) {
+        const b = bubbleState.bubbles[i];
+        const dist = Math.hypot(x - b.x, y - b.y);
+        if (dist <= b.r + 8) {
+          if (b.isCorrect) {
+            playPopSfx();
+            speakWord(`${bubbleState.target.promptWord}，${b.word}`);
+            spawnParticles(b.x, b.y, '#10b981');
+            bubbleState.score += 1;
+            recordSuccess(bubbleState.target.pair.id);
+            document.getElementById('bubbleScore').textContent = String(bubbleState.score);
+            bubbleState.bubbles = [];
+            pickBubbleTarget();
+            spawnBubbleWave();
+          } else {
+            playWrongSfx();
+            spawnParticles(b.x, b.y, '#f43f5e');
+            bubbleState.bubbles.splice(i, 1);
+            bubbleState.lives -= 1;
+            recordMistake(bubbleState.target.pair.id);
+            document.getElementById('bubbleLives').textContent = '❤️'.repeat(Math.max(0, bubbleState.lives)) + '🤍'.repeat(Math.max(0, 3 - bubbleState.lives));
+            if (bubbleState.lives <= 0) {
+              endBubbleGame();
+            }
+          }
+          break;
+        }
+      }
+    }
+
+    // ==================== TAB 4: STUDY FLASHCARDS ====================
+    function renderStudyGrid() {
+      document.querySelectorAll('.study-filter-btn').forEach(btn => {
+        const f = btn.getAttribute('data-filter');
+        const active = f === state.studyFilter;
+        btn.className = 'study-filter-btn bouncy-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border ' +
+          (active ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
+      });
+
+      let list = ANTONYMS;
+      if (state.studyFilter === 'single') list = ANTONYMS.filter(x => x.type === 'single');
+      else if (state.studyFilter === 'double') list = ANTONYMS.filter(x => x.type === 'double');
+      else if (state.studyFilter === 'mistakes') list = ANTONYMS.filter(x => state.mistakes[x.id]);
+
+      const grid = document.getElementById('studyGrid');
+      grid.innerHTML = '';
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-10 bg-emerald-50 rounded-2xl border border-emerald-200">
+            <div class="text-4xl mb-2">🎉</div>
+            <p class="font-extrabold text-emerald-800">太棒了！目前沒有錯題需要特別重溫！</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(item => {
+        const isHidden = state.studyHideAll && !state.studyRevealed[item.id];
+        const isMastered = Boolean(state.mastered[item.id]);
+        const isMistake = Boolean(state.mistakes[item.id]);
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border-2 p-3.5 transition-all cursor-pointer select-none ${
+          isMistake ? 'bg-rose-50/70 border-rose-200' : isMastered ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200 hover:border-amber-300'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-slate-400">#${item.id}</span>
+            <div class="flex items-center gap-1.5">
+              ${isMastered ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">⭐ 已掌握</span>' : ''}
+              ${isMistake ? '<span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">📌 多溫習</span>' : ''}
+              <button type="button" class="speak-pair-btn bouncy-btn w-7 h-7 rounded-full bg-white hover:bg-amber-100 border border-slate-200 flex items-center justify-center text-xs" aria-label="朗讀 ${item.a} 和 ${item.b}">🔊</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-center">
+            <div class="flex-1 bg-white/90 rounded-xl py-2 px-1 border border-slate-100">
+              <div class="text-xl leading-none mb-1">${item.ea}</div>
+              <div class="text-xl font-black text-slate-800">${item.a}</div>
+            </div>
+            <span class="text-slate-400 font-black text-lg">↔</span>
+            <div class="flex-1 rounded-xl py-2 px-1 border ${isHidden ? 'bg-amber-100 border-amber-300' : 'bg-white/90 border-slate-100'}">
+              ${isHidden
+                ? `<div class="text-xl leading-none mb-1">❓</div><div class="text-sm font-extrabold text-amber-800 py-1">點擊揭曉</div>`
+                : `<div class="text-xl leading-none mb-1">${item.eb}</div><div class="text-xl font-black text-sky-700">${item.b}</div>`
+              }
+            </div>
+          </div>
+        `;
+
+        const speakBtn = card.querySelector('.speak-pair-btn');
+        speakBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakWord(`${item.a}，反義詞係，${item.b}`, true);
+        });
+
+        card.addEventListener('click', () => {
+          if (state.studyHideAll) {
+            state.studyRevealed[item.id] = !state.studyRevealed[item.id];
+            playFlipSfx();
+            renderStudyGrid();
+          } else {
+            speakWord(`${item.a}，${item.b}`, true);
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // ==================== INIT & EVENT LISTENERS ====================
+    window.addEventListener('load', () => {
+      loadProgress();
+      updateHeaderStats();
+
+      // Header toggles
+      document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        document.getElementById('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
+        document.getElementById('soundLabel').textContent = state.soundOn ? '音效開' : '音效關';
+        if (state.soundOn) playFlipSfx();
+      });
+
+      document.getElementById('toggleSpeechBtn').addEventListener('click', () => {
+        state.speechOn = !state.speechOn;
+        document.getElementById('speechIcon').textContent = state.speechOn ? '🗣️' : '🤫';
+        document.getElementById('speechLabel').textContent = state.speechOn ? '讀詞開' : '讀詞關';
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      // Quiz controls
+      document.querySelectorAll('.quiz-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => startQuiz(btn.getAttribute('data-quiz-mode')));
+      });
+
+      document.getElementById('toggleHintBtn').addEventListener('click', () => {
+        state.showHints = !state.showHints;
+        document.getElementById('toggleHintBtn').textContent = state.showHints ? '💡 提示圖示：開' : '💡 提示圖示：關';
+        if (!document.getElementById('quizQuestionBox').classList.contains('hidden')) {
+          renderQuizQuestion();
+        }
+      });
+
+      document.getElementById('quizSpeakBtn').addEventListener('click', () => {
+        const q = state.quizQueue[state.quizIndex];
+        if (q) speakWord(q.promptWord, true);
+      });
+
+      document.getElementById('quizRestartBtn').addEventListener('click', () => startQuiz(state.quizMode));
+      document.getElementById('quizRetryMistakesBtn').addEventListener('click', () => startQuiz('mistakes'));
+
+      // Memory controls
+      document.querySelectorAll('.mem-diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => startMemoryGame(Number(btn.getAttribute('data-mem-pairs'))));
+      });
+      document.getElementById('memRestartBtn').addEventListener('click', () => startMemoryGame(state.memPairs));
+      document.getElementById('memPlayAgainBtn').addEventListener('click', () => startMemoryGame(state.memPairs));
+
+      // Bubble controls
+      document.getElementById('bubbleStartBtn').addEventListener('click', startBubbleGame);
+      document.getElementById('bubbleRestartBtn').addEventListener('click', startBubbleGame);
+      document.getElementById('bubblePauseBtn').addEventListener('click', toggleBubblePause);
+      document.getElementById('bubbleSpeakBtn').addEventListener('click', () => {
+        if (bubbleState.target) speakWord(bubbleState.target.promptWord, true);
+      });
+      document.getElementById('bubbleCanvas').addEventListener('pointerdown', handleBubblePointer);
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'bubble') resizeBubbleCanvas();
+      });
+
+      // Study controls
+      document.querySelectorAll('.study-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.studyFilter = btn.getAttribute('data-filter');
+          renderStudyGrid();
+        });
+      });
+
+      document.getElementById('hideAllAnswersBtn').addEventListener('click', () => {
+        state.studyHideAll = !state.studyHideAll;
+        state.studyRevealed = {};
+        document.getElementById('hideAllAnswersBtn').textContent = state.studyHideAll ? '👀 全部顯示答案' : '🙈 全部遮蓋考一考';
+        renderStudyGrid();
+      });
+
+      // Reset modal
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.remove('hidden');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.add('hidden');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state.stars = 0;
+        state.mastered = {};
+        state.mistakes = {};
+        saveProgress();
+        document.getElementById('resetModal').classList.add('hidden');
+        renderStudyGrid();
+      });
+
+      // Boot initial views
+      switchTab('quiz');
+      startQuiz('10');
+      startMemoryGame(6);
+      renderStudyGrid();
+    });
+  </script>
+</body>
+</html>

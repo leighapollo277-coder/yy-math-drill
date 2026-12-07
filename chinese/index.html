@@ -113,6 +113,22 @@
     border-radius: 8px;
     background: var(--bg);
   }
+  .electronic-drill-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #047857 0%, #059669 100%);
+    color: #ffffff;
+    padding: 16px 20px;
+    border-radius: 14px;
+    text-decoration: none;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);
+  }
+  .electronic-drill-title { font-size: 1.15rem; font-weight: 800; }
+  .electronic-drill-sub { font-size: 0.86rem; opacity: 0.92; }
+  .electronic-drill-btn { background: rgba(255,255,255,0.22); padding: 8px 14px; border-radius: 10px; font-weight: 800; flex-shrink: 0; }
   .exam-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -141,57 +157,6 @@
     min-height: 52px;
   }
   .pdf-item:hover { border-color: var(--primary); background: #f8fafc; }
-  .pdf-doc-row { cursor: default; }
-  .pdf-doc-name {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    min-height: 40px;
-    background: none;
-    border: none;
-    padding: 0;
-    margin: 0;
-    text-align: left;
-    font: inherit;
-    font-weight: 700;
-    color: inherit;
-    cursor: pointer;
-  }
-  .pdf-doc-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    flex-shrink: 0;
-    flex-wrap: wrap;
-  }
-  .game-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
-    color: #ffffff;
-    font-size: 0.78rem;
-    font-weight: 800;
-    padding: 5px 9px;
-    border-radius: 8px;
-    text-decoration: none;
-    white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
-  }
-  .game-link:active { transform: scale(0.96); }
-  .pdf-badge-btn {
-    border: none;
-    cursor: pointer;
-    font-family: inherit;
-    font-weight: 700;
-  }
-  .pdf-badge-btn:active { transform: scale(0.96); }
-  @media (max-width: 560px) {
-    .pdf-doc-row { flex-wrap: wrap; }
-    .pdf-doc-actions { width: 100%; justify-content: flex-start; margin-top: 8px; }
-  }
   .pdf-badge {
     flex-shrink: 0;
     background: #f1f5f9;
@@ -306,25 +271,11 @@
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1eskYPZhsn9VOOv1fP85CmFlTKnBjNooW/view" data-title="量詞填充題" data-date="2026-11-14_1755" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 量詞填充題</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1cuy-yBA5fgagpVyKM-bx6ie4f61lsaO0/view" data-title="P1 詞練上" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 詞練上</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1HPnNDwkVS4cvydKZec4GF5xQV8S55Xg5/view" data-title="P1語練part 3(連答案)" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1語練part 3(連答案)</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
-      <div class="pdf-item pdf-doc-row" data-title="P1 語練part 2 (連答案)" data-date="2026-11-14_1935" data-exam="閱讀及應用">
-        <button type="button" class="pdf-doc-name" data-url="https://drive.google.com/file/d/12s-36R0oCgWxkJMoYk9-2AxN2M5yWwqV/view" data-title="P1 語練part 2 (連答案)" onclick="openDrivePreviewFromEl(this)">📄 P1 語練part 2 (連答案)</button>
-        <span class="pdf-doc-actions">
-          <a class="game-link" href="antonyms-1.html" title="反義詞(一) 遊戲 · 語練part 2 P.5 (書 P.23–24)">🎮 反義詞(一)</a>
-          <a class="game-link" href="antonyms-2.html" title="反義詞(二) 遊戲 · 語練part 2 P.7 (書 P.25–26)">🎮 反義詞(二)</a>
-          <button type="button" class="pdf-badge pdf-badge-btn" data-url="https://drive.google.com/file/d/12s-36R0oCgWxkJMoYk9-2AxN2M5yWwqV/view" data-title="P1 語練part 2 (連答案)" onclick="openDrivePreviewFromEl(this)">網頁內預覽 👁️</button>
-        </span>
-      </div>
+      <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/12s-36R0oCgWxkJMoYk9-2AxN2M5yWwqV/view" data-title="P1 語練part 2 (連答案)" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 語練part 2 (連答案)</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1i_QVTdJq9XZAYEN4zDM4dGDG1SlkBEpp/view" data-title="P1 語練1(連答案)" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 語練1(連答案)</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1_zydnOzK44EFDy2keukj7Jzg3q86F-n_/view" data-title="P1 Direct 中文1st term L2" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 Direct 中文1st term L2</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/17S_iEHw1fUdeVtJakusC8dw9wshNJZR3/view" data-title="P1 中文默書" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 中文默書</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
-      <div class="pdf-item pdf-doc-row" data-title="P1 中文語練" data-date="2026-11-16_1054" data-exam="閱讀及應用">
-        <button type="button" class="pdf-doc-name" data-url="https://drive.google.com/file/d/1cbrdLsD4A2rA8Jq5JB0gYHalPzo-zKpC/view" data-title="P1 中文語練" onclick="openDrivePreviewFromEl(this)">📄 P1 中文語練</button>
-        <span class="pdf-doc-actions">
-          <a class="game-link" href="antonyms-1.html" title="反義詞(一) 遊戲 · 中文語練 P.25 (書 P.23–24)">🎮 反義詞(一)</a>
-          <a class="game-link" href="antonyms-2.html" title="反義詞(二) 遊戲 · 中文語練 P.27 (書 P.25–26)">🎮 反義詞(二)</a>
-          <button type="button" class="pdf-badge pdf-badge-btn" data-url="https://drive.google.com/file/d/1cbrdLsD4A2rA8Jq5JB0gYHalPzo-zKpC/view" data-title="P1 中文語練" onclick="openDrivePreviewFromEl(this)">網頁內預覽 👁️</button>
-        </span>
-      </div>
+      <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1cbrdLsD4A2rA8Jq5JB0gYHalPzo-zKpC/view" data-title="P1 中文語練" data-date="2026-11-16_1054" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 中文語練</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1laXsK_rT8MJj-IUhxpo0lfEA2gET4HWQ/view" data-title="P1 1st term 中文溫習紙" data-date="2026-11-18_1544" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 1st term 中文溫習紙</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
         </div>
       </details>
@@ -384,25 +335,11 @@
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1eskYPZhsn9VOOv1fP85CmFlTKnBjNooW/view" data-title="量詞填充題" data-date="2026-11-14_1755" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 量詞填充題</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1cuy-yBA5fgagpVyKM-bx6ie4f61lsaO0/view" data-title="P1 詞練上" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 詞練上</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1HPnNDwkVS4cvydKZec4GF5xQV8S55Xg5/view" data-title="P1語練part 3(連答案)" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1語練part 3(連答案)</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
-      <div class="pdf-item pdf-doc-row" data-title="P1 語練part 2 (連答案)" data-date="2026-11-14_1935" data-exam="閱讀及應用">
-        <button type="button" class="pdf-doc-name" data-url="https://drive.google.com/file/d/12s-36R0oCgWxkJMoYk9-2AxN2M5yWwqV/view" data-title="P1 語練part 2 (連答案)" onclick="openDrivePreviewFromEl(this)">📄 P1 語練part 2 (連答案)</button>
-        <span class="pdf-doc-actions">
-          <a class="game-link" href="antonyms-1.html" title="反義詞(一) 遊戲 · 語練part 2 P.5 (書 P.23–24)">🎮 反義詞(一)</a>
-          <a class="game-link" href="antonyms-2.html" title="反義詞(二) 遊戲 · 語練part 2 P.7 (書 P.25–26)">🎮 反義詞(二)</a>
-          <button type="button" class="pdf-badge pdf-badge-btn" data-url="https://drive.google.com/file/d/12s-36R0oCgWxkJMoYk9-2AxN2M5yWwqV/view" data-title="P1 語練part 2 (連答案)" onclick="openDrivePreviewFromEl(this)">網頁內預覽 👁️</button>
-        </span>
-      </div>
+      <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/12s-36R0oCgWxkJMoYk9-2AxN2M5yWwqV/view" data-title="P1 語練part 2 (連答案)" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 語練part 2 (連答案)</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1i_QVTdJq9XZAYEN4zDM4dGDG1SlkBEpp/view" data-title="P1 語練1(連答案)" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 語練1(連答案)</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1_zydnOzK44EFDy2keukj7Jzg3q86F-n_/view" data-title="P1 Direct 中文1st term L2" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 Direct 中文1st term L2</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/17S_iEHw1fUdeVtJakusC8dw9wshNJZR3/view" data-title="P1 中文默書" data-date="2026-11-14_1935" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 中文默書</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
-      <div class="pdf-item pdf-doc-row" data-title="P1 中文語練" data-date="2026-11-16_1054" data-exam="閱讀及應用">
-        <button type="button" class="pdf-doc-name" data-url="https://drive.google.com/file/d/1cbrdLsD4A2rA8Jq5JB0gYHalPzo-zKpC/view" data-title="P1 中文語練" onclick="openDrivePreviewFromEl(this)">📄 P1 中文語練</button>
-        <span class="pdf-doc-actions">
-          <a class="game-link" href="antonyms-1.html" title="反義詞(一) 遊戲 · 中文語練 P.25 (書 P.23–24)">🎮 反義詞(一)</a>
-          <a class="game-link" href="antonyms-2.html" title="反義詞(二) 遊戲 · 中文語練 P.27 (書 P.25–26)">🎮 反義詞(二)</a>
-          <button type="button" class="pdf-badge pdf-badge-btn" data-url="https://drive.google.com/file/d/1cbrdLsD4A2rA8Jq5JB0gYHalPzo-zKpC/view" data-title="P1 中文語練" onclick="openDrivePreviewFromEl(this)">網頁內預覽 👁️</button>
-        </span>
-      </div>
+      <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1cbrdLsD4A2rA8Jq5JB0gYHalPzo-zKpC/view" data-title="P1 中文語練" data-date="2026-11-16_1054" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 中文語練</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1laXsK_rT8MJj-IUhxpo0lfEA2gET4HWQ/view" data-title="P1 1st term 中文溫習紙" data-date="2026-11-18_1544" data-exam="閱讀及應用" onclick="openDrivePreviewFromEl(this)"><span>📄 P1 1st term 中文溫習紙</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
       <button type="button" class="pdf-item" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" data-url="https://drive.google.com/file/d/1JI_jGouU_fnJrcYs0cpGkXMTB9VB0FJL/view" data-title="2025 P1 1st term 中文寫作考試 (模擬考試)" data-date="2026-12-04_1617" data-exam="中文寫作" onclick="openDrivePreviewFromEl(this)"><span>📄 2025 P1 1st term 中文寫作考試 (模擬考試)</span><span class="pdf-badge">網頁內預覽 👁️</span></button>
     </div>
